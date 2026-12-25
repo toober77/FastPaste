@@ -27,6 +27,19 @@ android {
         }
     }
 
+    // Distribution channel: "github" keeps the GitHub Releases self-update (src/github),
+    // "play" is a no-op stub without update code or permissions (src/play).
+    // Same applicationId for both flavors (no applicationIdSuffix).
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("github") {
+            dimension = "distribution"
+        }
+        create("play") {
+            dimension = "distribution"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
