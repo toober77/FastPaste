@@ -25,3 +25,13 @@
 -keepclasseswithmembers class com.github.toober77.fastpaste.Backup* {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# kotlinx.serialization: keep the GitHub release DTOs used by the update check.
+-keep,includedescriptorclasses class com.github.toober77.fastpaste.Github*$$serializer { *; }
+-keepclassmembers class com.github.toober77.fastpaste.Github* {
+    *** Companion;
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keepclasseswithmembers class com.github.toober77.fastpaste.Github* {
+    kotlinx.serialization.KSerializer serializer(...);
+}

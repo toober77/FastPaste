@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChipDefaults
@@ -79,6 +80,8 @@ import com.github.toober77.fastpaste.BackupError
 import com.github.toober77.fastpaste.PasteEvent
 import com.github.toober77.fastpaste.PasteViewModel
 import com.github.toober77.fastpaste.R
+import com.github.toober77.fastpaste.UpdateLogic
+import com.github.toober77.fastpaste.UpdateViewModel
 import com.github.toober77.fastpaste.SortOrder
 import com.github.toober77.fastpaste.PasteItem
 import com.github.toober77.fastpaste.PasteLogic
@@ -107,6 +110,14 @@ fun PasteListScreen(viewModel: PasteViewModel = viewModel(factory = PasteViewMod
     var editorOpen by rememberSaveable { mutableStateOf(false) }
     var editingId by rememberSaveable { mutableIntStateOf(NO_ID) }
     var showTopMenu by remember { mutableStateOf(false) }
+    var showUpdateDialog by rememberSaveable { mutableStateOf(false) }
+
+    // Silent update check: main screen only (never from the Quick Settings dialog or widget),
+    // at most once per 24h, failures ignored, never shows a popup.
+    val updateViewModel: UpdateViewModel = viewModel()
+    val hasUpdate by updateViewModel.hasUpdate.collectAsStateWithLifecycle()
+    val updateCheck by updateViewModel.check.collectAsStateWithLifecycle()
+    LaunchedEffect(updateViewModel) { updateViewModel.autoCheck() }
 
     val context = LocalContext.current
     val view = LocalView.current
@@ -230,10 +241,17 @@ fun PasteListScreen(viewModel: PasteViewModel = viewModel(factory = PasteViewMod
                     actions = {
                         Box {
                             IconButton(onClick = { showTopMenu = true }) {
-                                Icon(
-                                    Icons.Outlined.MoreVert,
-                                    contentDescription = stringResource(R.string.more_options)
-                                )
+                                Box {
+                                    Icon(
+                                        Icons.Outlined.MoreVert,
+                                        contentDescription = stringResource(
+                                            if (hasUpdate) R.string.more_options_update else R.string.more_options
+                                        )
+                                    )
+                                    if (hasUpdate) {
+                                        UpdateDot(Modifier.align(Alignment.TopEnd))
+                                    }
+                                }
                             }
                             DropdownMenu(
                                 expanded = showTopMenu,
@@ -256,6 +274,21 @@ fun PasteListScreen(viewModel: PasteViewModel = viewModel(factory = PasteViewMod
                                         importLauncher.launch(
                                             arrayOf("application/json", "text/*", "application/octet-stream")
                                         )
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.update_check)) },
+                                    leadingIcon = { Icon(Icons.Outlined.SystemUpdate, contentDescription = null) },
+                                    trailingIcon = {
+                                        if (hasUpdate) {
+                                            val latest = updateCheck.release?.tag?.let { "v" + UpdateLogic.stripV(it) }
+                                            UpdateMenuHint(latest)
+                                        }
+                                    },
+                                    onClick = {
+                                        showTopMenu = false
+                                        updateViewModel.onDialogOpened()
+                                        showUpdateDialog = true
                                     }
                                 )
                             }
@@ -538,6 +571,14 @@ fun PasteListScreen(viewModel: PasteViewModel = viewModel(factory = PasteViewMod
             }
         }
     }
+
+    // Hosts the update / download / install-permission dialogs. Nothing appears unless the user
+    // tapped 「檢查更新」 or started a download.
+    UpdateDialogs(
+        showUpdateDialog = showUpdateDialog,
+        onDismissUpdateDialog = { showUpdateDialog = false },
+        vm = updateViewModel
+    )
 }
 
 private const val NO_ID = -1
