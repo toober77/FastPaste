@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -14,8 +16,8 @@ android {
         applicationId = "com.github.toober77.fastpaste"
         minSdk = 33
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -40,6 +42,25 @@ android {
         }
     }
 
+    // Release signing is read from an external properties file (never committed).
+    // If the file (or its keystore) is missing, release builds stay unsigned instead of failing.
+    val signingPropsFile = file(System.getenv("FASTPASTE_SIGNING_PROPS") ?: "/home/box/keystores/fastpaste.properties")
+    val signingProps = Properties().apply {
+        if (signingPropsFile.exists()) signingPropsFile.inputStream().use { load(it) }
+    }
+    val releaseStoreFile = signingProps.getProperty("storeFile")?.let { file(it) }?.takeIf { it.exists() }
+
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = signingProps.getProperty("storePassword")
+                keyAlias = signingProps.getProperty("keyAlias")
+                keyPassword = signingProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -48,8 +69,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Debug keystore so APK is installable without a release key.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (releaseStoreFile != null) signingConfigs.getByName("release") else null
         }
         // Optional: minify debug build (same debug signing by default).
         create("minifyDebug") {

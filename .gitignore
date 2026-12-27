@@ -45,3 +45,9 @@ NOTES.md
 
 # OS
 Thumbs.db
+
+# Signing keys / keystores
+*.p12
+keys/
+keystore.properties
+signing.properties

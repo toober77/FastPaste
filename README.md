@@ -26,3 +26,9 @@ Android 快速貼上小工具（片段清單、編輯、置頂、收藏、拖曳
 ```bash
 ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest
 ```
+
+## 簽章
+
+Release 簽章從外部 properties 檔讀取（`storeFile`、`storePassword`、`keyAlias`、`keyPassword`），路徑可用環境變數 `FASTPASTE_SIGNING_PROPS` 指定，預設為 `/home/box/keystores/fastpaste.properties`。找不到該檔或 keystore 時，release 會產出未簽章的檔案而不會建置失敗。金鑰與密碼絕不放進 repo。
+
+v1.3 起改用正式 release 金鑰簽章。從 v1.2 或更舊版本（debug 簽章）升級時，請先在舊版右上角 ⋮ 選單「匯出備份」，解除安裝舊版，安裝 v1.3 後再用 ⋮ 選單「匯入備份」還原。
