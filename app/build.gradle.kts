@@ -16,8 +16,8 @@ android {
         applicationId = "com.github.toober77.fastpaste"
         minSdk = 33
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "1.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -29,8 +29,8 @@ android {
         }
     }
 
-    // Distribution channel: "github" keeps the GitHub Releases self-update (src/github),
-    // "play" is a no-op stub without update code or permissions (src/play).
+    // Distribution channel: "github" uses the shared AppUpdater lib (updater-github) for GitHub Releases updates,
+    // "play" uses updater-play (Play In-App Updates) but hides the update check UI (bool show_update_check=false).
     // Same applicationId for both flavors (no applicationIdSuffix).
     flavorDimensions += "distribution"
     productFlavors {
@@ -143,4 +143,22 @@ dependencies {
     androidTestImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
+
+    // 共用更新元件 AppUpdater（git submodule）
+    // GitHub 版：查 GitHub Release + 下載 APK + 安裝
+    "githubImplementation"(project(":updater-github"))
+    // Play 版：Google Play 應用程式內更新，或打開 Play 商店頁（不含 APK 下載與安裝權限）
+    "playImplementation"(project(":updater-play"))
+}
+
+// 建議的便利指令：APK 給 GitHub、bundle 給 Play
+tasks.register("releaseGithub") {
+    group = "build"
+    description = "建置 GitHub 版 APK"
+    dependsOn("assembleGithubRelease")
+}
+tasks.register("releasePlay") {
+    group = "build"
+    description = "建置 Play 版 AAB"
+    dependsOn("bundlePlayRelease")
 }

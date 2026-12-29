@@ -106,9 +106,8 @@ fun PasteListScreen(viewModel: PasteViewModel = viewModel(factory = PasteViewMod
     var editorOpen by rememberSaveable { mutableStateOf(false) }
     var editingId by rememberSaveable { mutableIntStateOf(NO_ID) }
     var showTopMenu by remember { mutableStateOf(false) }
-    // Distribution-specific update entry points (src/github: GitHub Releases check; src/play: no-op).
-    val distributionUpdateState = rememberDistributionUpdateState()
-    DistributionUpdateEffect()
+    // Update entry points backed by the shared AppUpdater lib (github: quiet check + red dot; play: hidden).
+    val updateEntryState = rememberUpdateEntryState()
 
     val context = LocalContext.current
     val view = LocalView.current
@@ -232,7 +231,7 @@ fun PasteListScreen(viewModel: PasteViewModel = viewModel(factory = PasteViewMod
                     actions = {
                         Box {
                             IconButton(onClick = { showTopMenu = true }) {
-                                DistributionMoreIcon()
+                                UpdateMoreIcon(updateEntryState)
                             }
                             DropdownMenu(
                                 expanded = showTopMenu,
@@ -257,7 +256,8 @@ fun PasteListScreen(viewModel: PasteViewModel = viewModel(factory = PasteViewMod
                                         )
                                     }
                                 )
-                                DistributionUpdateMenuItem(distributionUpdateState) { showTopMenu = false }
+                                UpdateCheckMenuItem(updateEntryState) { showTopMenu = false }
+                                ReleaseNotesMenuItem { showTopMenu = false }
                             }
                         }
                     },
@@ -539,7 +539,6 @@ fun PasteListScreen(viewModel: PasteViewModel = viewModel(factory = PasteViewMod
         }
     }
 
-    DistributionUpdateDialogs(distributionUpdateState)
 }
 
 private const val NO_ID = -1

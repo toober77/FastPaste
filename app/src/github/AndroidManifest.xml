@@ -1,24 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <!-- 檢查更新：查詢 GitHub Releases 並下載新版 APK -->
-    <uses-permission android:name="android.permission.INTERNET" />
-    <!-- 使用者主動下載更新後，喚起系統安裝畫面 -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-
+    <!-- INTERNET、REQUEST_INSTALL_PACKAGES 與更新用的 FileProvider 由 AppUpdater 的 updater-github 自動合併 -->
     <application>
-
-        <!-- 把下載到 cacheDir/updates 的 APK 交給系統安裝程式 -->
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
-
+        <!-- AppUpdater：要檢查更新的 GitHub repo -->
+        <meta-data
+            android:name="com.github.toober77.appupdater.GITHUB_REPO"
+            android:value="toober77/FastPaste" />
     </application>
-
 </manifest>

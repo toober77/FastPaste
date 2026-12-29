@@ -27,6 +27,15 @@
     <string name="favorite_selected">收藏所選項目</string>
     <string name="unfavorite_selected">取消收藏所選項目</string>
     <string name="more_options">更多選項</string>
+    <string name="more_options_update">更多選項（有新版本）</string>
+
+    <!-- Update check (shared AppUpdater lib) and release notes -->
+    <string name="update_check">檢查更新</string>
+    <string name="update_menu_new">新版 %1$s</string>
+    <string name="view_release_notes">查看更新說明</string>
+    <string name="release_notes">v1.4
+・新增更新說明：從桌面圖示開啟時，更新後第一次會顯示本版更新內容；右上角 ⋮ 選單的「查看更新說明」可隨時再看。
+・檢查更新改用共用元件，下載進度和安裝引導更穩定。</string>
 
     <!-- Backup -->
     <string name="export_backup">匯出備份</string>
