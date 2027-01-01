@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Play 版：不顯示 ⋮ 小紅點與「檢查更新」 -->
-    <bool name="show_update_check">false</bool>
-</resources>

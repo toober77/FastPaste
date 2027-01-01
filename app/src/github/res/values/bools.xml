@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- GitHub 版：顯示 ⋮ 小紅點與「檢查更新」（由共用 lib AppUpdater 處理） -->
-    <bool name="show_update_check">true</bool>
-</resources>

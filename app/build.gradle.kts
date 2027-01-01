@@ -1,11 +1,17 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ksp)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
+    id("com.github.toober77.appupdater.android-app")
+}
+
+// 發行管道 flavor、正式版簽章、releaseGithub／releasePlay 與 Play Manifest 檢查由 AppUpdater 共用外掛提供
+appUpdaterApp {
+    signingPropertiesPath.set("/home/box/keystores/fastpaste.properties")
+    signingPropertiesEnvVar.set("FASTPASTE_SIGNING_PROPS") // 選用：以環境變數改指定 properties 檔
+    signingEnvPrefix.set("FASTPASTE") // 選用：FASTPASTE_STORE_FILE／FASTPASTE_STORE_PASSWORD／FASTPASTE_KEY_ALIAS／FASTPASTE_KEY_PASSWORD
 }
 
 android {
@@ -16,8 +22,8 @@ android {
         applicationId = "com.github.toober77.fastpaste"
         minSdk = 33
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -29,38 +35,6 @@ android {
         }
     }
 
-    // Distribution channel: "github" uses the shared AppUpdater lib (updater-github) for GitHub Releases updates,
-    // "play" uses updater-play (Play In-App Updates) but hides the update check UI (bool show_update_check=false).
-    // Same applicationId for both flavors (no applicationIdSuffix).
-    flavorDimensions += "distribution"
-    productFlavors {
-        create("github") {
-            dimension = "distribution"
-        }
-        create("play") {
-            dimension = "distribution"
-        }
-    }
-
-    // Release signing is read from an external properties file (never committed).
-    // If the file (or its keystore) is missing, release builds stay unsigned instead of failing.
-    val signingPropsFile = file(System.getenv("FASTPASTE_SIGNING_PROPS") ?: "/home/box/keystores/fastpaste.properties")
-    val signingProps = Properties().apply {
-        if (signingPropsFile.exists()) signingPropsFile.inputStream().use { load(it) }
-    }
-    val releaseStoreFile = signingProps.getProperty("storeFile")?.let { file(it) }?.takeIf { it.exists() }
-
-    signingConfigs {
-        if (releaseStoreFile != null) {
-            create("release") {
-                storeFile = releaseStoreFile
-                storePassword = signingProps.getProperty("storePassword")
-                keyAlias = signingProps.getProperty("keyAlias")
-                keyPassword = signingProps.getProperty("keyPassword")
-            }
-        }
-    }
-
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -69,7 +43,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = if (releaseStoreFile != null) signingConfigs.getByName("release") else null
         }
         // Optional: minify debug build (same debug signing by default).
         create("minifyDebug") {
@@ -149,16 +122,6 @@ dependencies {
     "githubImplementation"(project(":updater-github"))
     // Play 版：Google Play 應用程式內更新，或打開 Play 商店頁（不含 APK 下載與安裝權限）
     "playImplementation"(project(":updater-play"))
-}
-
-// 建議的便利指令：APK 給 GitHub、bundle 給 Play
-tasks.register("releaseGithub") {
-    group = "build"
-    description = "建置 GitHub 版 APK"
-    dependsOn("assembleGithubRelease")
-}
-tasks.register("releasePlay") {
-    group = "build"
-    description = "建置 Play 版 AAB"
-    dependsOn("bundlePlayRelease")
+    // Compose 更新入口：UpdateIconButton、AboutUpdateSection
+    implementation(project(":updater-compose"))
 }

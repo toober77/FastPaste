@@ -27,15 +27,12 @@
     <string name="favorite_selected">收藏所選項目</string>
     <string name="unfavorite_selected">取消收藏所選項目</string>
     <string name="more_options">更多選項</string>
-    <string name="more_options_update">更多選項（有新版本）</string>
 
-    <!-- Update check (shared AppUpdater lib) and release notes -->
-    <string name="update_check">檢查更新</string>
-    <string name="update_menu_new">新版 %1$s</string>
-    <string name="view_release_notes">查看更新說明</string>
-    <string name="release_notes">v1.4
-・新增更新說明：從桌面圖示開啟時，更新後第一次會顯示本版更新內容；右上角 ⋮ 選單的「查看更新說明」可隨時再看。
-・檢查更新改用共用元件，下載進度和安裝引導更穩定。</string>
+    <!-- Release notes (the single update entry is AppUpdater's top-right UpdateIconButton) -->
+    <string name="release_notes">v1.5
+・更新入口整合為單一按鈕：主畫面右上角的更新圖示，有新版時圖示右上角會出現小紅點。
+・更新說明與 GitHub 頁面都在更新視窗裡，開啟更新視窗就會看到本版更新內容。
+・移除右上角 ⋮ 選單的小紅點、「檢查更新」與「查看更新說明」。</string>
 
     <!-- Backup -->
     <string name="export_backup">匯出備份</string>

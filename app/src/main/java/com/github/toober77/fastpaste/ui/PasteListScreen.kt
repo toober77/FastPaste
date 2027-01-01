@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.DropdownMenu
@@ -73,6 +74,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.github.toober77.appupdater.compose.UpdateIconButton
 import com.github.toober77.fastpaste.Backup
 import com.github.toober77.fastpaste.BackupError
 import com.github.toober77.fastpaste.PasteEvent
@@ -106,8 +108,6 @@ fun PasteListScreen(viewModel: PasteViewModel = viewModel(factory = PasteViewMod
     var editorOpen by rememberSaveable { mutableStateOf(false) }
     var editingId by rememberSaveable { mutableIntStateOf(NO_ID) }
     var showTopMenu by remember { mutableStateOf(false) }
-    // Update entry points backed by the shared AppUpdater lib (github: quiet check + red dot; play: hidden).
-    val updateEntryState = rememberUpdateEntryState()
 
     val context = LocalContext.current
     val view = LocalView.current
@@ -229,9 +229,14 @@ fun PasteListScreen(viewModel: PasteViewModel = viewModel(factory = PasteViewMod
                     title = { Text(stringResource(R.string.app_name)) },
                     scrollBehavior = scrollBehavior,
                     actions = {
+                        // AppUpdater 的更新入口：只有圖示，有新版時右上角小紅點；點擊才開啟更新視窗。
+                        UpdateIconButton()
                         Box {
                             IconButton(onClick = { showTopMenu = true }) {
-                                UpdateMoreIcon(updateEntryState)
+                                Icon(
+                                    Icons.Outlined.MoreVert,
+                                    contentDescription = stringResource(R.string.more_options)
+                                )
                             }
                             DropdownMenu(
                                 expanded = showTopMenu,
@@ -256,8 +261,6 @@ fun PasteListScreen(viewModel: PasteViewModel = viewModel(factory = PasteViewMod
                                         )
                                     }
                                 )
-                                UpdateCheckMenuItem(updateEntryState) { showTopMenu = false }
-                                ReleaseNotesMenuItem { showTopMenu = false }
                             }
                         }
                     },
@@ -538,7 +541,6 @@ fun PasteListScreen(viewModel: PasteViewModel = viewModel(factory = PasteViewMod
             }
         }
     }
-
 }
 
 private const val NO_ID = -1
